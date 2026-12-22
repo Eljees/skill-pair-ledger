@@ -1,5 +1,7 @@
 # Skill Pair Ledger
 
+[**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/skill-pair-ledger/) · [**Download v0.2.0**](https://github.com/gamail767yo-a11y/skill-pair-ledger/releases/tag/v0.2.0)
+
 **Compare recorded skill-on and skill-off results without rerunning the agent.**
 
 Skill Pair Ledger is a small, local Python CLI for checking how an agent skill changed an already recorded set of matched trials. A paired report makes improvements, regressions and results that stayed the same visible, rather than letting a single pass-rate number hide the changes.
