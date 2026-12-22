@@ -74,6 +74,16 @@ class Manifest:
     schema_version: int = 1
 
 
+@dataclass(frozen=True, slots=True)
+class Roster:
+    experiment_id: str
+    provenance: Provenance
+    environment: dict[str, str]
+    case_ids: frozenset[str]
+    schema_version: int = 1
+
+
+_ROSTER = frozenset({"schema_version", "experiment_id", "provenance", "environment", "case_ids"})
 _TOP = frozenset({"schema_version", "experiment_id", "variant", "provenance", "environment", "cases"})
 _ENV = ("model", "runtime", "suite_revision", "settings_id")
 _CASE = frozenset({"id", "criteria_id", "status", "goal", "tests", "usage"})
@@ -181,8 +191,8 @@ def _parse_case(value: object) -> Case:
     return Case(case_id=case_id, criteria_id=criteria, status=status, goal=goal, tests=tests, usage=usage)
 
 
-def parse_manifest(data: bytes) -> Manifest:
-    """Parse a UTF-8 manifest; raw input is never attached to a public error."""
+def _parse_json(data: bytes) -> object:
+    """Shared bounded JSON decoder; do not expose raw input in errors."""
     if type(data) is not bytes:
         raise ManifestError("language")
     if len(data) > MAX_BYTES:
@@ -204,7 +214,12 @@ def parse_manifest(data: bytes) -> Manifest:
         raise
     except (ValueError, RecursionError):
         raise ManifestError("json") from None
-    source = _record(raw, _TOP)
+    return raw
+
+
+def parse_manifest(data: bytes) -> Manifest:
+    """Parse a UTF-8 manifest; raw input is never attached to a public error."""
+    source = _record(_parse_json(data), _TOP)
     if type(source["schema_version"]) is not int or source["schema_version"] != 1:
         raise ManifestError("version")
     variant = source["variant"]
@@ -236,7 +251,32 @@ def parse_manifest(data: bytes) -> Manifest:
     )
 
 
-def load_manifest(path: Path) -> Manifest:
+def parse_roster(data: bytes) -> Roster:
+    """Read a bounded, versioned list of explicitly planned case identifiers."""
+    source = _record(_parse_json(data), _ROSTER)
+    if type(source["schema_version"]) is not int or source["schema_version"] != 1:
+        raise ManifestError("version")
+    provenance = source["provenance"]
+    if provenance not in ("synthetic", "observed"):
+        raise ManifestError("schema")
+    environment = _record(source["environment"], _ENV)
+    raw_ids = source["case_ids"]
+    if not isinstance(raw_ids, list) or not raw_ids:
+        raise ManifestError("schema")
+    if len(raw_ids) > MAX_CASES:
+        raise ManifestError("limit")
+    ids = frozenset(_identify(value) for value in raw_ids)
+    if len(ids) != len(raw_ids):
+        raise ManifestError("duplicate_case")
+    return Roster(
+        experiment_id=_identify(source["experiment_id"]),
+        provenance=provenance,
+        environment={key: _identify(environment[key]) for key in _ENV},
+        case_ids=ids,
+    )
+
+
+def _read_local(path: Path) -> bytes:
     """Read only the caller-named regular file, without following a final symlink."""
     path = os.fspath(path)
     descriptor = -1
@@ -274,4 +314,12 @@ def load_manifest(path: Path) -> Manifest:
     finally:
         if descriptor != -1:
             os.close(descriptor)
-    return parse_manifest(data)
+    return data
+
+
+def load_manifest(path: Path) -> Manifest:
+    return parse_manifest(_read_local(path))
+
+
+def load_roster(path: Path) -> Roster:
+    return parse_roster(_read_local(path))
