@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "experiment_id": "mixed-synthetic-v1",
+  "variant": "candidate",
+  "provenance": "synthetic",
+  "environment": {
+    "model": "synthetic-no-model",
+    "runtime": "recorded-fixture-runner-v1",
+    "suite_revision": "paired-checklist-v1",
+    "settings_id": "fixed-seed-2203"
+  },
+  "cases": [
+    {
+      "id": "grade-win",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 80,
+        "output_tokens": 20
+      }
+    },
+    {
+      "id": "goal-loss",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 20
+      }
+    },
+    {
+      "id": "stable-failure",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 2,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 70,
+        "output_tokens": 20
+      }
+    },
+    {
+      "id": "completion-win",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 1,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 70,
+        "output_tokens": 30
+      }
+    },
+    {
+      "id": "missing-test-count",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 3,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 5
+      }
+    },
+    {
+      "id": "criteria-changed",
+      "criteria_id": "editorial-checklist-v2",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    },
+    {
+      "id": "temporarily-unavailable",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "unavailable",
+      "goal": null,
+      "tests": null,
+      "usage": null
+    },
+    {
+      "id": "test-count-changed",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 2,
+        "total": 5
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    },
+    {
+      "id": "candidate-only",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 1,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    }
+  ]
+}

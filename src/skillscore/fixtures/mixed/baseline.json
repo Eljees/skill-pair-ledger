@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "experiment_id": "mixed-synthetic-v1",
+  "variant": "baseline",
+  "provenance": "synthetic",
+  "environment": {
+    "model": "synthetic-no-model",
+    "runtime": "recorded-fixture-runner-v1",
+    "suite_revision": "paired-checklist-v1",
+    "settings_id": "fixed-seed-2203"
+  },
+  "cases": [
+    {
+      "id": "grade-win",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 2,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 20
+      }
+    },
+    {
+      "id": "goal-loss",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 140,
+        "output_tokens": 40
+      }
+    },
+    {
+      "id": "stable-failure",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 2,
+        "total": 4
+      },
+      "usage": null
+    },
+    {
+      "id": "completion-win",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "failed",
+      "goal": null,
+      "tests": null,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 5
+      }
+    },
+    {
+      "id": "missing-test-count",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": null,
+      "usage": {
+        "input_tokens": 50,
+        "output_tokens": 10
+      }
+    },
+    {
+      "id": "criteria-changed",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 0,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    },
+    {
+      "id": "temporarily-unavailable",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    },
+    {
+      "id": "test-count-changed",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    },
+    {
+      "id": "baseline-only",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 3000
+      }
+    }
+  ]
+}

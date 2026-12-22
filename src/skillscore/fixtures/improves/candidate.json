@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "experiment_id": "improves-synthetic-v1",
+  "variant": "candidate",
+  "provenance": "synthetic",
+  "environment": {
+    "model": "synthetic-no-model",
+    "runtime": "recorded-fixture-runner-v1",
+    "suite_revision": "paired-checklist-v1",
+    "settings_id": "fixed-seed-2203"
+  },
+  "cases": [
+    {
+      "id": "outline",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 2,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "empty-input",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "action-order",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 3,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "file-path",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "nested-fixture",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "long-response",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "strict-key",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": true,
+      "tests": {
+        "passed": 4,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    },
+    {
+      "id": "timestamp-check",
+      "criteria_id": "editorial-checklist-v1",
+      "status": "completed",
+      "goal": false,
+      "tests": {
+        "passed": 0,
+        "total": 4
+      },
+      "usage": {
+        "input_tokens": 850,
+        "output_tokens": 150
+      }
+    }
+  ]
+}
