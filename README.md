@@ -68,7 +68,7 @@ environment. The install's build backend may require its packages; the
 zero-install source command above does not.
 
 Exit **0** means a valid report with no requested gate failure, even when
-the candidate lost. Exit **1** means the optional pair-coverage gate failed;
+the candidate lost. Exit **1** means a requested coverage or roster gate failed;
 stdout still contains the full report. Exit **2** means invalid input,
 conflicting experiment metadata, or another comparison setup error.
 Choose `--format text`, `json`, or `html`; reports go to stdout.
@@ -88,6 +88,52 @@ The flag accepts whole percentages 1–100, uses exact arithmetic, and
 does not pass a zero-case comparison. It does not demand that the candidate
 win, verify the planned roster by ID, or establish statistical significance.
 See [maintainer reports, the comparison and remaining gaps](docs/updates-0.2.md).
+
+### Pin the planned case roster
+
+For an ID-level gate, use an explicitly supplied `--roster FILE` when
+comparing local manifests. The roster must be decided independently of the
+observed run IDs, so equal-count substitutions cannot satisfy the gate.
+For a reproducible **synthetic** example from this repository:
+
+```sh
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+source = Path("src/skillscore/fixtures/improves/baseline.json")
+fixture = json.loads(source.read_text())
+roster = {k: fixture[k] for k in ("schema_version", "experiment_id", "provenance", "environment")}
+roster["case_ids"] = [case["id"] for case in fixture["cases"]]
+Path("roster.json").write_text(json.dumps(roster), encoding="utf-8")
+PYTHON
+PYTHONPATH=src python3 -m skillscore compare \
+  src/skillscore/fixtures/improves/baseline.json \
+  src/skillscore/fixtures/improves/candidate.json --roster roster.json --format json
+```
+
+The version-1 roster schema consists of exactly these fields:
+
+| Field | Required value |
+| --- | --- |
+| `schema_version` | Integer 1. |
+| `experiment_id`, `provenance`, `environment` | Exactly match both run manifests. |
+| `case_ids` | Nonempty list of up to 4,096 unique, printable stable IDs, each 1–128 characters and without edge whitespace. IDs are compared exactly. |
+
+The same 2 MiB file limit, strict JSON validation and explicit regular-file
+reader apply to the roster. No roster files are discovered automatically.
+With a roster, every planned ID must be present in **both** arms and
+neither arm may contain unexpected IDs. By default all planned pairs must
+also be comparable; use `--min-coverage 95` to relax only comparability,
+not membership. `--expected-cases` cannot be combined with `--roster`.
+A malformed roster or incompatible metadata exits 2 without a report;
+a valid but unmet membership or coverage gate exits 1 with the full report.
+The optional `roster` report section contains only `planned`, `missing`
+(planned IDs absent from one or both arms), and `unexpected` (unique
+unplanned IDs in either arm). The observed outcome and usage counts are
+still reported unchanged for diagnosis; substituted pairs may appear in
+those observations but can never pass the roster gate. No identifiers
+appear in the report. Without `--roster`, CLI behavior and report shape
+are unchanged. A matching roster does not prove that an agent used a skill.
 
 ### Manifest shape
 

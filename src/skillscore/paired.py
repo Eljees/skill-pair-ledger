@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
-    from .model import Case, Manifest
+    from .model import Case, Manifest, Roster
 
 Outcome = Literal["candidate_wins", "ties", "baseline_wins"]
 Exclusion = Literal["unavailable", "criteria_mismatch", "test_total_mismatch"]
@@ -77,7 +77,7 @@ def _outcome(baseline: Case, candidate: Case) -> Outcome:
     return "ties"
 
 
-def pair(baseline: Manifest, candidate: Manifest) -> dict[str, object]:
+def pair(baseline: Manifest, candidate: Manifest, roster: Roster | None = None) -> dict[str, object]:
     """Compare validated runs after exact experiment and environment checks.
 
     Returns only aggregate observations. A tie means no ordering under this
@@ -91,6 +91,13 @@ def pair(baseline: Manifest, candidate: Manifest) -> dict[str, object]:
         raise ValueError("runs have different provenance")
     if baseline.environment != candidate.environment:
         raise ValueError("runs have different environment settings")
+
+    if roster is not None and (
+        roster.experiment_id != baseline.experiment_id
+        or roster.provenance != baseline.provenance
+        or roster.environment != baseline.environment
+    ):
+        raise ValueError("roster describes a different experiment")
 
     left, right = baseline.cases.keys(), candidate.cases.keys()
     matched = left & right
@@ -116,10 +123,17 @@ def pair(baseline: Manifest, candidate: Manifest) -> dict[str, object]:
         results[_outcome(left_case, right_case)] += 1
         totals.add(left_case, right_case)
 
-    return {
+    report = {
         "schema_version": 1,
         "provenance": baseline.provenance,
         "coverage": coverage,
         "results": results,
         "usage": totals.result(),
     }
+    if roster is not None:
+        report["roster"] = {
+            "planned": len(roster.case_ids),
+            "missing": len(roster.case_ids - matched),
+            "unexpected": len((left | right) - roster.case_ids),
+        }
+    return report

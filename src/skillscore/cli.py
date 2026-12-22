@@ -6,7 +6,7 @@ import sys
 from typing import Sequence
 
 from . import __version__
-from .model import load_manifest, parse_manifest
+from .model import load_manifest, load_roster, parse_manifest
 from .paired import pair
 from .report import render
 
@@ -57,6 +57,8 @@ def _options() -> argparse.ArgumentParser:
     compare.add_argument("candidate", type=Path)
     compare.add_argument("--format", choices=FORMATS, default="text")
     _coverage_flags(compare)
+    compare.add_argument("--roster", type=Path, metavar="FILE",
+                         help="require exact planned case IDs in both manifests")
     demo = commands.add_parser(
         "demo", allow_abbrev=False, help="use only bundled synthetic manifests"
     )
@@ -73,10 +75,13 @@ def _demo(name: str):
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Exit 0 for a report, 1 for coverage policy failure, 2 for invalid input."""
+    """Exit 0 for a report, 1 for policy failure, 2 for invalid input."""
     try:
         args = _options().parse_args(argv)
-        if args.expected_cases is not None and args.min_coverage is None:
+        roster_path = getattr(args, "roster", None)
+        if args.expected_cases is not None and (
+            args.min_coverage is None or roster_path is not None
+        ):
             raise _UsageError
     except _UsageError:
         sys.stderr.write(f"{PROGRAM}: invalid arguments. Use --help.\n")
@@ -87,12 +92,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             baseline, candidate = _demo(args.fixture)
         else:
             baseline, candidate = load_manifest(args.baseline), load_manifest(args.candidate)
+        roster = load_roster(roster_path) if roster_path is not None else None
     except (OSError, ValueError):
         sys.stderr.write(f"{PROGRAM}: could not read valid local manifests.\n")
         return 2
 
     try:
-        result = pair(baseline, candidate)
+        result = pair(baseline, candidate, roster)
     except ValueError:
         sys.stderr.write(f"{PROGRAM}: manifests have incompatible pairing metadata.\n")
         return 2
@@ -105,10 +111,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     comparable = coverage["comparable"]
     output = render(result, args.format)
     sys.stdout.write(output if output.endswith("\n") else output + "\n")
+    if roster is not None:
+        counts = result["roster"]
+        if counts["missing"] or counts["unexpected"]:
+            sys.stderr.write(f"{PROGRAM}: roster gate failed: {counts['planned']} planned, "
+                             f"{counts['missing']} missing from either arm, "
+                             f"{counts['unexpected']} unexpected.\n")
+            return 1
+        # With an exact roster match, comparable pairs cannot be substitutions.
+        # Require full comparable coverage unless explicitly relaxed.
+        denominator = counts["planned"]
+        if args.min_coverage is None:
+            args.min_coverage = 100
     if args.min_coverage is not None and (
         denominator == 0 or 100 * comparable < args.min_coverage * denominator
     ):
-        basis = "expected" if args.expected_cases is not None else "observed"
+        basis = "planned" if roster is not None else ("expected" if args.expected_cases is not None else "observed")
         sys.stderr.write(f"{PROGRAM}: coverage gate failed: {comparable}/{denominator} {basis} "
                          f"cases compared; requires {args.min_coverage}%.\n")
         return 1

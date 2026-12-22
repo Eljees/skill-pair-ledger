@@ -44,6 +44,13 @@ COVERAGE = (
 )
 
 
+ROSTER = (
+    ("planned", "Planned cases"),
+    ("missing", "Planned cases missing from either condition"),
+    ("unexpected", "Unexpected cases across either condition"),
+)
+
+
 def _section(value: object) -> dict:
     if not isinstance(value, dict):
         raise ValueError("invalid report section")
@@ -93,10 +100,23 @@ def sanitize(report: dict) -> dict:
         candidate = usage["candidate_input_tokens"] + usage["candidate_output_tokens"]
         if usage["delta_total_tokens"] != candidate - baseline:
             raise ValueError("inconsistent token delta")
-    return {
+    safe = {
         "schema_version": 1, "provenance": provenance, "coverage": coverage,
         "results": results, "usage": usage,
     }
+    if "roster" in root:
+        raw_roster = _section(root["roster"])
+        roster = {key: _counter(raw_roster.get(key)) for key in ("planned", "missing", "unexpected")}
+        if (
+            not 1 <= roster["planned"] <= 4096
+            or roster["missing"] > roster["planned"]
+            or roster["unexpected"] > coverage["union"]
+            or not roster["planned"] - roster["missing"] <= coverage["union"] - roster["unexpected"] <= roster["planned"]
+            or roster["planned"] - roster["missing"] > coverage["matched"]
+        ):
+            raise ValueError("inconsistent roster counts")
+        safe["roster"] = roster
+    return safe
 
 
 def _dataset(provenance: str) -> str:
@@ -133,6 +153,9 @@ def _render_text(data: dict) -> str:
     lines.extend(f"  {label}: {_human(results[key])}" for key, label, _ in OUTCOMES)
     lines.extend(("", "Pair coverage"))
     lines.extend(f"  {label}: {_human(coverage[key])}" for key, label in COVERAGE)
+    if "roster" in data:
+        lines.extend(("", "Planned case roster"))
+        lines.extend(f"  {label}: {_human(data['roster'][key])}" for key, label in ROSTER)
     lines.extend((PAIR_NOTE, "", "Recorded token usage", f"  Pairs with usage on both sides: {_human(usage['paired_cases'])}"))
     if usage["paired_cases"]:
         for arm in ("baseline", "candidate"):
@@ -187,6 +210,14 @@ def _render_html(data: dict) -> str:
     else:
         token_layout = '<p class="empty">Not available; no paired token observations.</p>'
 
+    roster_panel = ""
+    if "roster" in data:
+        rows = "".join(_stat(label, _human(data["roster"][key])) for key, label in ROSTER)
+        roster_panel = (
+            '<section class="panel wide" aria-labelledby="roster"><h2 id="roster">'
+            'Planned case roster</h2><dl class="facts">' + rows + '</dl></section>'
+        )
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -205,7 +236,7 @@ def _render_html(data: dict) -> str:
 <p class="hint">Pairs with usage on both sides: <strong>{_human(usage['paired_cases'])}</strong></p>
 {token_layout}<p class="hint">{TOKEN_NOTE}</p></section>
 <section class="panel wide" aria-labelledby="coverage"><h2 id="coverage">Pair coverage</h2>
-<dl class="facts">{coverage_rows}</dl></section>
+<dl class="facts">{coverage_rows}</dl></section>{roster_panel}
 </div><footer><p>{CAUTION}</p><p>{PRIVACY}</p></footer>
 </main></body></html>
 """
