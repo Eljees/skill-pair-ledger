@@ -34,3 +34,28 @@ jobs:
           cd "$RUNNER_TEMP"
           skill-pair-ledger demo --fixture mixed --format json > ledger-installed.json
           python -m json.tool ledger-installed.json > /dev/null
+      - name: Build and verify wheel in a fresh virtual environment
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip wheel --disable-pip-version-check --no-deps -w "${RUNNER_TEMP}/ledger-dist" .
+          python -m venv "${RUNNER_TEMP}/ledger-venv"
+          "${RUNNER_TEMP}/ledger-venv/bin/python" -m pip install --no-index --no-deps "${RUNNER_TEMP}"/ledger-dist/*.whl
+          cd "$RUNNER_TEMP"
+          cli="${RUNNER_TEMP}/ledger-venv/bin/skill-pair-ledger"
+          "$cli" demo --fixture mixed --format json > plain.json
+          status=0
+          "$cli" demo --fixture mixed --format json --min-coverage 95 > gated.json || status=$?
+          test "$status" -eq 1
+          cmp plain.json gated.json
+          cd ledger-dist
+          sha256sum *.whl > SHA256SUMS
+      - name: Save tested wheel and checksum (not a registry release)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: skill-pair-ledger-py${{ matrix.python }}
+          path: ${{ runner.temp }}/ledger-dist/
+          if-no-files-found: error
+          retention-days: 14
