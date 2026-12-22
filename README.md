@@ -1,5 +1,7 @@
 # Skill Pair Ledger
 
+**[▶ Watch the short video walkthrough (MP4)](https://github.com/gamail767yo-a11y/skill-pair-ledger/releases/download/v0.2.0/skill-pair-ledger-motion.mp4)**
+
 [**Try the no-install proof demo**](https://gamail767yo-a11y.github.io/skill-pair-ledger/) · [**Download v0.2.0**](https://github.com/gamail767yo-a11y/skill-pair-ledger/releases/tag/v0.2.0)
 
 **Compare recorded skill-on and skill-off results without rerunning the agent.**
