@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-pair-ledger"
-version = "0.2.0"
+version = "0.2.1"
 description = "Compare paired, explicitly supplied skill evaluation manifests offline"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,6 +18,11 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Software Development :: Testing",
 ]
+
+[project.urls]
+Repository = "https://github.com/gamail767yo-a11y/skill-pair-ledger"
+Issues = "https://github.com/gamail767yo-a11y/skill-pair-ledger/issues"
+Changelog = "https://github.com/gamail767yo-a11y/skill-pair-ledger/releases"
 
 [project.scripts]
 skill-pair-ledger = "skillscore.cli:main"
