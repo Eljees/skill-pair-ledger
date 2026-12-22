@@ -6,6 +6,26 @@ Skill Pair Ledger is a small, local Python CLI for checking how an agent skill c
 
 It does not launch agents, execute Skill contents, call a model or model judge, evaluate task outputs, or read transcripts or credentials. Inputs must be outcomes or measurements from a separate run that you choose to supply. The bundled demonstration is invented data, not a result for a real skill, model, benchmark suite or harness.
 
+## See the difference in one minute
+
+**Same synthetic paired records, different CI result:** five of ten cases are comparable. A report alone is not enough to pass a coverage requirement. v0.2 can enforce an explicit threshold while preserving every aggregate finding.
+
+| Before (report only) | After (95% minimum coverage) |
+| --- | --- |
+| 5/10 comparable, 2 candidate wins, 2 ties, 1 baseline win | Same evidence, still 5/10 comparable |
+| Exit **0** | Exit **1**; CI can detect inadequate coverage |
+
+```sh
+git clone https://github.com/gamail767yo-a11y/skill-pair-ledger.git
+cd skill-pair-ledger
+PYTHONPATH=src python3 -m skillscore demo --fixture mixed
+PYTHONPATH=src python3 -m skillscore demo --fixture mixed --min-coverage 95
+```
+
+The second command prints the full report and exits 1 (as intended). No packages, agents, keys, or model calls are needed after you have the checkout and Python 3.11+. The inputs are invented, not measured agent results. See [fixture notes](docs/fixtures.md), [how the v0.2 gate differs](docs/updates-0.2.md), and [the exact paired inputs](src/skillscore/fixtures/mixed/).
+
+**Help improve it:** [goal/test evidence coverage](https://github.com/gamail767yo-a11y/skill-pair-ledger/issues/1) and [an explicit expected-case roster](https://github.com/gamail767yo-a11y/skill-pair-ledger/issues/2) are open. Share minimal dummy manifests rather than private evaluations.
+
 ## Try it without installing anything
 
 From the extracted source folder, use Python 3.11 or newer:
