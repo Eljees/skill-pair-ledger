@@ -1,0 +1,115 @@
+# Skill Pair Ledger
+
+**Compare recorded skill-on and skill-off results without rerunning the agent.**
+
+Skill Pair Ledger is a small, local Python CLI for checking how an agent skill changed an already recorded set of matched trials. A paired report makes improvements, regressions and results that stayed the same visible, rather than letting a single pass-rate number hide the changes.
+
+It does not launch agents, execute Skill contents, call a model or model judge, evaluate task outputs, or read transcripts or credentials. Inputs must be outcomes or measurements from a separate run that you choose to supply. The bundled demonstration is invented data, not a result for a real skill, model, benchmark suite or harness.
+
+## Try it without installing anything
+
+From the extracted source folder, use Python 3.11 or newer:
+
+```sh
+PYTHONPATH=src python3 -m skillscore demo
+```
+
+The command reads two embedded synthetic records and prints a text report.
+It uses only the standard library. To see partial coverage and the offline,
+self-contained HTML report:
+
+```sh
+PYTHONPATH=src python3 -m skillscore demo --fixture mixed --format html > ledger-demo.html
+```
+
+Open `ledger-demo.html` locally. The [fixture notes](docs/fixtures.md) explain
+which outcomes and token totals to expect. If you already use
+[uv](https://docs.astral.sh/uv/), the equivalent offline source command is:
+
+```sh
+PYTHONPATH=src uv run --offline --no-project --no-python-downloads python -m skillscore demo
+```
+
+### Optional install and your own records
+
+```sh
+python3 -m pip install .
+skill-pair-ledger demo
+skill-pair-ledger compare baseline.json candidate.json --format json
+```
+
+That installs from this extracted source tree, not an online package. Use
+a virtual environment if you do not want to change your default Python
+environment. The install's build backend may require its packages; the
+zero-install source command above does not.
+
+Exit **0** means a valid report with no requested gate failure, even when
+the candidate lost. Exit **1** means the optional pair-coverage gate failed;
+stdout still contains the full report. Exit **2** means invalid input,
+conflicting experiment metadata, or another comparison setup error.
+Choose `--format text`, `json`, or `html`; reports go to stdout.
+
+### Prevent a partial comparison from passing CI
+
+```sh
+skill-pair-ledger compare baseline.json candidate.json --format json \
+  --min-coverage 95 --expected-cases 100 > ledger.json
+```
+
+The gate uses comparable pairs divided by the observed union of case IDs.
+`--expected-cases` optionally declares a larger planned count, so missing
+records in both arms are not silently lost from the denominator. It must be
+used with `--min-coverage` and cannot be smaller than the observed union.
+The flag accepts whole percentages 1–100, uses exact arithmetic, and
+does not pass a zero-case comparison. It does not demand that the candidate
+win, verify the planned roster by ID, or establish statistical significance.
+See [maintainer reports, the comparison and remaining gaps](docs/updates-0.2.md).
+
+### Manifest shape
+
+Use the bundled [baseline](src/skillscore/fixtures/mixed/baseline.json) and
+[candidate](src/skillscore/fixtures/mixed/candidate.json) as templates.
+Identify only the records you want to compare; do not put prompts,
+credentials, paths or logs in them.
+
+| Field | What to record |
+| --- | --- |
+| `schema_version`, `experiment_id` | Version `1` and one shared experiment label. |
+| `variant`, `provenance` | `baseline` then `candidate`, and the same `synthetic` or `observed` label on both. |
+| `environment` | Identical `model`, `runtime`, `suite_revision` and `settings_id` strings. |
+| Each `cases` entry | A unique `id`, `criteria_id`, and `status` of `completed`, `failed`, or `unavailable`. A completed row requires a boolean `goal`; otherwise use `null`. |
+| `tests`, `usage` on each row | `null` or integer `passed`/`total` counts; `null` or integer `input_tokens`/`output_tokens` counts. |
+
+Use regular UTF-8 JSON files up to 2 MiB and 4,096 cases each. The report
+aggregates results and does not expose case IDs, validation input or file
+paths. Aggregate measurements may still describe a private experiment;
+review a report before sharing.
+
+## Interpret the comparison
+
+- Supply one baseline and one candidate manifest from the same experiment.
+  Versions/settings, case IDs and evaluation criteria should be fixed by
+  your experiment; matching labels are not proof that your external runs
+  were randomized, reproducible or equivalent.
+- Case IDs pair the records. The report separates comparable pairs from
+  one-sided cases, unavailable results and incompatible criteria/test totals.
+- For comparable pairs, completed execution wins over failed execution.
+  Between completed cases, the tool compares an explicit goal result first,
+  then passed tests when the two totals agree. Otherwise it records a tie.
+  A tie means the supplied evidence did not order the pair, not that the
+  outputs are equivalent. A completion win may still have missed the goal.
+- Token totals compare only the subset of comparable pairs where both arms
+  supply usage. Missing usage is not zero, token savings do not mean billed
+  savings, and token use does not alter the outcome verdict. No significance,
+  prices, or quality of an artifact are inferred.
+
+Run the tests with
+`PYTHONPATH=src python3 -m unittest discover -s tests`.
+
+## Related projects and motivation
+
+- The [open-source SkillsBench framework](https://github.com/benchflow-ai/skillsbench) executes evaluations on curated tasks with and without skills.
+- [RELAI's December 17, 2026 evaluation](https://relai.ai/blog/1-2m-github-stars-6-skills-most-made-claude-code-codex-and-antigravity-worse) reported fewer merge-ready fixes in 18 of its 24 skill-agent configurations on 15 selected bug fixes. The [December 1 skill-uptake study](https://arxiv.org/abs/2612.01715) also reported both improvements and regressions. These are scoped experiments by their authors, not universal results or measurements by Skill Pair Ledger.
+- [SkillBench](https://github.com/helloJamest/SkillBench) and [agent-eval-loop](https://github.com/relai-ai/agent-eval-loop) are existing frameworks that can evaluate agent runs. Skill Pair Ledger is narrower: it reads and compares already recorded pairs offline. It is not a replacement for a benchmark harness, and no runtime, accuracy, or overall superiority comparison with those tools has been measured.
+
+[MIT License](LICENSE).
